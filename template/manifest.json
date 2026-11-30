@@ -1,0 +1,12 @@
+{
+  "name": "Template",
+  "short_name": "Template",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121219",
+  "theme_color": "#121219",
+  "icons": [
+    { "src": "../icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,5 +1,5 @@
 // Network first, falling back to the cache, so the app opens offline.
-const CACHE = 'pause-v1';
+const CACHE = 'pause-v2';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {

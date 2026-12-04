@@ -122,24 +122,19 @@ a{color:var(--muted)}
 
 <div class="sheet" id="helpS"><div class="pane">
  <h2>Set up with Shortcuts</h2>
- <p class="hint">Open apps make the automation fire again, so the shortcut keeps a timestamp file and stays quiet for a few minutes after each pause. Build it once, then add one small automation per app.</p>
- <label>1. Make the “Pause” shortcut</label>
+ <p class="hint">One automation per app. Example for Instagram; for other apps swap <code>instagram</code> for the app's name.</p>
  <ol>
-  <li>Shortcuts → <b>Shortcuts</b> tab → <b>+</b>. Name it <b>Pause</b>.</li>
-  <li>Add <b>Get File</b>: folder <b>Shortcuts</b>, path <code>pause-</code> then the <b>Shortcut Input</b> variable, then <code>.txt</code>. Turn <b>Error If Not Found</b> off.</li>
-  <li>Add <b>If</b> <i>File</i> <b>has any value</b>. Inside it:
-   <ol><li><b>Get Details of Files</b> → <b>Last Modified Date</b></li>
-   <li><b>Get Time Between Dates</b>: Last Modified Date and <b>Current Date</b>, in <b>Minutes</b></li>
-   <li><b>If</b> <i>Time Between Dates</i> <b>is less than</b> <code>5</code> → <b>Stop This Shortcut</b></li></ol></li>
-  <li>After the Ifs: <b>Text</b> <code>x</code> → <b>Save File</b> to <b>Shortcuts</b> with the same path, <b>Ask Where to Save</b> off, <b>Overwrite If File Exists</b> on.</li>
-  <li><b>Open URLs</b>: <code>https://dhrive.github.io/mini-apps/pause/?app=</code> then the <b>Shortcut Input</b> variable.</li>
+  <li>Shortcuts → <b>Automation</b> tab → <b>+</b> → <b>App</b>.</li>
+  <li><b>Choose</b> → Instagram → <b>Done</b>. Keep <b>Is Opened</b> ticked, pick <b>Run Immediately</b>, turn off <b>Notify When Run</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
+  <li>Add <b>Get File</b>. Path: <code>pause-instagram.txt</code>. Tap › and turn off <b>Error If Not Found</b>.</li>
+  <li>Add <b>Get Details of Files</b>. Tap <i>Detail</i> → <b>Last Modified Date</b>.</li>
+  <li>Add <b>If</b>. Condition → <b>is in the last</b> → <code>5</code> <b>minutes</b>.</li>
+  <li>Add <b>Stop This Shortcut</b> and drag it between <b>If</b> and <b>Otherwise</b>.</li>
+  <li>Below <b>End If</b>, add <b>Text</b>: <code>x</code>.</li>
+  <li>Add <b>Save File</b>. Tap ›, turn off <b>Ask Where to Save</b>, path <code>pause-instagram.txt</code>, turn on <b>Overwrite If File Exists</b>.</li>
+  <li>Add <b>Open URLs</b>: <code>https://dhrive.github.io/mini-apps/pause/?app=instagram</code> → <b>Done</b>.</li>
  </ol>
- <label>2. Add an automation per app</label>
- <ol>
-  <li><b>Automation</b> tab → <b>+</b> → <b>App</b>.</li>
-  <li>Choose Instagram (one app per automation), tick <b>Is Opened</b>, pick <b>Run Immediately</b>, turn off <b>Notify When Run</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
-  <li>Add <b>Text</b>: <code>instagram</code>, then <b>Run Shortcut</b> → <b>Pause</b> (input: Text).</li>
- </ol>
+ <p class="hint">The file stops a loop: coming back to the app fires the automation again, so it stays quiet for 5 minutes after each pause.</p>
  <p class="hint">Names with a ready “Open” button: instagram, tiktok, x, youtube, reddit, facebook, snapchat, threads, linkedin, pinterest. Any other word works too, you just swipe back yourself.</p>
  <p class="hint">Stats live in Safari, so check them by opening this page in Safari.</p>
  <button class="pri" data-close>Got it</button>

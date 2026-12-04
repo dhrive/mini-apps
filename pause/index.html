@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pause">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pause</title>
+<style>
+:root{--bg:#121219;--panel:#1d1d28;--line:#2e2e3d;--text:#f4f4f8;--muted:#9a9ab0;--a:#4dabf7;--go:#51cf66;--no:#ff8787}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 16px);user-select:none;-webkit-user-select:none;overflow-x:hidden}
+.v{display:none;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.v.on{display:flex}
+h1{margin:0;font-size:28px;line-height:1.2}
+h2{margin:0;font-size:20px}
+p{margin:0;color:var(--muted);font-size:16px;line-height:1.4;max-width:340px}
+.app{color:var(--a)}
+button,.btn{font:inherit;font-size:19px;font-weight:700;border:0;border-radius:18px;min-height:56px;padding:14px 24px;width:100%;max-width:340px;
+ background:var(--panel);color:var(--text);border:2px solid var(--line);text-decoration:none;display:flex;align-items:center;justify-content:center}
+button:active,.btn:active{transform:scale(.97)}
+.pri{background:var(--a);color:var(--bg);border-color:var(--a)}
+.gob{background:var(--go);color:var(--bg);border-color:var(--go)}
+.link{background:none;border:0;color:var(--muted);font-size:16px;font-weight:600;min-height:44px;width:auto}
+.ring{position:relative;width:230px;height:230px;display:grid;place-items:center}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#4dabf7 0,#4dabf755 55%,#4dabf700 72%);transform:scale(.55);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1)}
+#num{position:relative;font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+#cue{font-size:20px;font-weight:700;min-height:26px}
+.big{font-size:56px;line-height:1}
+.col{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px}
+.top button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:20px}
+.card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left}
+.seg{display:flex;gap:6px;background:var(--bg);border-radius:14px;padding:4px;width:100%;max-width:400px}
+.seg button{min-height:44px;font-size:15px;padding:6px;border:0;background:none;color:var(--muted);border-radius:10px}
+.seg button.on{background:var(--panel);color:var(--text)}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row b{font-size:17px}.row span{color:var(--muted);font-size:14px;text-align:right}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--go);overflow:hidden;display:flex}
+.bar i{background:var(--no);display:block;height:100%}
+.tot{display:flex;justify-content:space-around;width:100%;max-width:400px}
+.tot div{display:flex;flex-direction:column;gap:2px}.tot b{font-size:30px}.tot small{color:var(--muted);font-size:13px}
+.key{display:flex;gap:14px;font-size:13px;color:var(--muted)}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.pane{background:var(--panel);width:100%;max-width:520px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:14px}
+.pane label{font-weight:700;font-size:15px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{width:auto;flex:1;min-width:52px;min-height:44px;font-size:16px;padding:6px 10px}
+.opts button.on{background:var(--a);color:var(--bg);border-color:var(--a)}
+ol{margin:0;padding-left:22px;color:var(--text);font-size:15px;line-height:1.5}
+ol li{margin:4px 0}ol ol{color:var(--muted)}
+code{background:var(--bg);border-radius:6px;padding:1px 5px;font-size:13px;word-break:break-all;user-select:text;-webkit-user-select:text}
+.hint{font-size:14px}
+a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top" id="top"><button id="setB" aria-label="Settings">⚙︎</button></div>
+
+<section class="v" id="vBreathe">
+ <p>About to open <b class="app"></b></p>
+ <div class="ring"><div class="orb" id="orb"></div><div id="num"></div></div>
+ <div id="cue">Breathe in</div>
+ <button class="link" data-no>Never mind, not now</button>
+</section>
+
+<section class="v" id="vAsk">
+ <h1>Do you really want<br><span class="app"></span> right now?</h1>
+ <p id="askNote"></p>
+ <div class="col">
+  <button class="pri" data-no>Not now</button>
+  <button id="goB">Yes, go ahead</button>
+ </div>
+</section>
+
+<section class="v" id="vGo">
+ <div class="big">👍</div>
+ <h1 id="goT">Go ahead</h1>
+ <p id="goP"></p>
+ <div class="col"><a class="btn gob" id="openA">Open</a></div>
+ <p class="hint">Or tap ◀ in the top-left corner.</p>
+</section>
+
+<section class="v" id="vNo">
+ <div class="big">🌿</div>
+ <h1>Nice one.</h1>
+ <p id="noP"></p>
+ <p class="hint">Swipe up to go home and do something else.</p>
+ <button class="link" data-stats>See your stats</button>
+</section>
+
+<section class="v" id="vHome">
+ <h1>Pause</h1>
+ <div class="seg" id="seg"><button data-r="1" class="on">Today</button><button data-r="7">7 days</button><button data-r="0">All time</button></div>
+ <div class="tot"><div><b id="tR">0</b><small>reached for</small></div><div><b id="tN">0</b><small>backed out</small></div><div><b id="tG">0</b><small>went ahead</small></div></div>
+ <div class="card" id="list"></div>
+ <div class="key"><span><i style="background:var(--no)"></i>backed out</span><span><i style="background:var(--go)"></i>went ahead</span></div>
+ <button id="helpB">How to set it up</button>
+ <a class="btn" href="#try">Try a practice pause</a>
+ <a href="../">All apps</a>
+</section>
+
+<div class="sheet" id="setS"><div class="pane">
+ <h2>Settings</h2>
+ <label>Breathing countdown (seconds)</label><div class="opts" id="oSecs"></div>
+ <label>Grace window (minutes)</label><div class="opts" id="oGrace"></div>
+ <p class="hint">After “go ahead”, reopening the same app within this window skips the countdown. Use the same number in your shortcut.</p>
+ <button id="statsB">Stats and setup</button>
+ <button id="resetB">Reset stats</button>
+ <button class="pri" data-close>Done</button>
+</div></div>
+
+<div class="sheet" id="helpS"><div class="pane">
+ <h2>Set up with Shortcuts</h2>
+ <p class="hint">Open apps make the automation fire again, so the shortcut keeps a timestamp file and stays quiet for a few minutes after each pause. Build it once, then add one small automation per app.</p>
+ <label>1. Make the “Pause” shortcut</label>
+ <ol>
+  <li>Shortcuts → <b>Shortcuts</b> tab → <b>+</b>. Name it <b>Pause</b>.</li>
+  <li>Add <b>Get File</b>: folder <b>Shortcuts</b>, path <code>pause-</code> then the <b>Shortcut Input</b> variable, then <code>.txt</code>. Turn <b>Error If Not Found</b> off.</li>
+  <li>Add <b>If</b> <i>File</i> <b>has any value</b>. Inside it:
+   <ol><li><b>Get Details of Files</b> → <b>Last Modified Date</b></li>
+   <li><b>Get Time Between Dates</b>: Last Modified Date and <b>Current Date</b>, in <b>Minutes</b></li>
+   <li><b>If</b> <i>Time Between Dates</i> <b>is less than</b> <code>5</code> → <b>Stop This Shortcut</b></li></ol></li>
+  <li>After the Ifs: <b>Text</b> <code>x</code> → <b>Save File</b> to <b>Shortcuts</b> with the same path, <b>Ask Where to Save</b> off, <b>Overwrite If File Exists</b> on.</li>
+  <li><b>Open URLs</b>: <code>https://dhrive.github.io/mini-apps/pause/?app=</code> then the <b>Shortcut Input</b> variable.</li>
+ </ol>
+ <label>2. Add an automation per app</label>
+ <ol>
+  <li><b>Automation</b> tab → <b>+</b> → <b>App</b>.</li>
+  <li>Choose Instagram (one app per automation), tick <b>Is Opened</b>, pick <b>Run Immediately</b>, turn off <b>Notify When Run</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
+  <li>Add <b>Text</b>: <code>instagram</code>, then <b>Run Shortcut</b> → <b>Pause</b> (input: Text).</li>
+ </ol>
+ <p class="hint">Names with a ready “Open” button: instagram, tiktok, x, youtube, reddit, facebook, snapchat, threads, linkedin, pinterest. Any other word works too, you just swipe back yourself.</p>
+ <p class="hint">Stats live in Safari, so check them by opening this page in Safari.</p>
+ <button class="pri" data-close>Got it</button>
+</div></div>
+
+<script src="app.js"></script>
+</body>
+</html>

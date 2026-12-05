@@ -46,8 +46,11 @@ function decide(r) {
 }
 
 function breathe() {
-  cur = { t: Date.now(), a: slug };
-  if (!test) {
+  const last = S.log[S.log.length - 1];
+  // Reopening within 30s without answering counts as the same reach.
+  if (!test && last && last.a === slug && !last.r && Date.now() - last.t < 3e4) cur = last;
+  else cur = { t: Date.now(), a: slug };
+  if (!test && cur !== last) {
     S.log.push(cur);
     if (S.log.length > 3000) S.log = S.log.slice(-3000);
     save();
@@ -159,11 +162,11 @@ function route() {
   else breathe();
 }
 addEventListener('hashchange', route);
-// Safari reuses the tab when the shortcut opens the same URL again: start over whenever it comes back.
+// Safari reuses the tab when the shortcut opens the same URL again: start a full countdown whenever it comes back.
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hiddenAt = Date.now();
-  else if (slug && hiddenAt && Date.now() - hiddenAt > 1500) route();
+  if (document.hidden) { hiddenAt = Date.now(); clearInterval(timer); }
+  else if (slug && hiddenAt) route();
 });
 addEventListener('pageshow', e => { if (e.persisted && slug) route(); });
 document.querySelector('a[href="#try"]').onclick = () => { if (location.hash === '#try') setTimeout(route); };

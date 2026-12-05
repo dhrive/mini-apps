@@ -22,7 +22,9 @@ header{display:flex;align-items:center;gap:8px}
 header h1{flex:1;margin:0;font-size:20px;font-weight:800}
 .ib{font:inherit;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:20px;display:grid;place-items:center;text-decoration:none}
 .ib:active,button:active{transform:scale(.95)}
-#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#big{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;padding:12px;border-radius:22px;opacity:0;pointer-events:none;box-shadow:0 10px 30px #000c,inset 0 -5px 0 #c9c9d6}
+#big i{margin:4px}
 canvas{display:block;border-radius:14px}
 #bar{display:flex;gap:6px}
 .chip{flex:1;min-width:0;border-radius:14px;background:var(--panel);border:2px solid var(--line);padding:6px 8px;display:flex;flex-direction:column;gap:2px}
@@ -64,7 +66,7 @@ canvas{display:block;border-radius:14px}
  <h1>Snakes &amp; Ladders</h1>
  <button class="ib" id="gear" aria-label="Settings">⚙︎</button>
 </header>
-<div id="wrap"><canvas id="board"></canvas></div>
+<div id="wrap"><canvas id="board"></canvas><div class="die" id="big"></div></div>
 <div id="bar"></div>
 <div id="msg"></div>
 <button id="roll"><div class="die" id="die"></div><span id="rl">Roll</span></button>
@@ -84,7 +86,7 @@ canvas{display:block;border-radius:14px}
  <button class="btn pri" id="again">Play again</button>
  <button class="btn" id="look">Look at the board</button>
 </div></div>
-<script src="board.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="board.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

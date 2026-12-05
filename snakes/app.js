@@ -29,9 +29,27 @@
   };
 
   const PIPS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
-  const die = $('die');
-  die.innerHTML = '<i></i>'.repeat(9);
-  const face = v => [...die.children].forEach((el, k) => el.classList.toggle('on', (PIPS[v] || []).includes(k)));
+  const die = $('die'), big = $('big');
+  die.innerHTML = big.innerHTML = '<i></i>'.repeat(9);
+  const pips = (el, v) => [...el.children].forEach((p, k) => p.classList.toggle('on', (PIPS[v] || []).includes(k)));
+  const face = v => pips(die, v);
+  const rnd = () => 1 + Math.floor(Math.random() * 6);
+  // A big die tumbles in over the board and lands on v.
+  const throwDie = async v => {
+    const w = big.parentElement.clientWidth / 2, h = big.parentElement.clientHeight / 2;
+    const tf = (x, y, r, sx = 1, sy = 1) => ({transform: `translate(${x * w}px,${y * h}px) rotate(${r}deg) scale(${sx},${sy})`, opacity: 1});
+    const kf = [tf(-.9, .9, -400, .6, .6), tf(-.45, -.1, -250, .9, .9), tf(-.2, .25, -120, 1.12, .85),
+      tf(.12, -.08, -40, 1, 1), tf(.05, .08, -8, 1.06, .94), tf(0, 0, 0)];
+    [0, .3, .52, .72, .86, 1].forEach((o, n) => kf[n].offset = o);
+    const run = big.animate(kf, {duration: 900, easing: 'cubic-bezier(.25,.6,.4,1)', fill: 'forwards'});
+    let t = 40;
+    while (t < 780) { const f = rnd(); pips(big, f); face(f); await sleep(t); t *= 1.28; }
+    pips(big, v); face(v);
+    await run.finished;
+    await sleep(380);
+    await big.animate([{opacity: 1, transform: 'scale(1)'}, {opacity: 0, transform: 'scale(.7)'}], {duration: 180, fill: 'forwards'}).finished;
+    run.cancel();
+  };
 
   const ui = () => {
     const bar = $('bar');
@@ -91,9 +109,8 @@
     if (busy) return;
     if (st.winner >= 0) return reset();
     busy = true; $('roll').disabled = true;
-    const i = st.turn, v = 1 + Math.floor(Math.random() * 6);
-    for (let k = 0; k < 7; k++) { face(1 + Math.floor(Math.random() * 6)); await sleep(55); }
-    face(v);
+    const i = st.turn, v = rnd();
+    await throwDie(v);
     const p = plan(st.pos[i], v), who = name(i);
     let msg = `${who} rolled ${v}.`;
     if (p.stuck) msg += ` Needs exactly ${100 - st.pos[i]} to win.`;

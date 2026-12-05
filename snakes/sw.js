@@ -1,6 +1,6 @@
 // Network first, falling back to the cache, so the app opens offline.
-const CACHE = 'snakes-v1';
-const ASSETS = ['./', './index.html', './app.js?v=1', './board.js?v=1', './manifest.json', './icon.svg'];
+const CACHE = 'snakes-v2';
+const ASSETS = ['./', './index.html', './app.js?v=2', './board.js?v=2', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

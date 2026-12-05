@@ -14,7 +14,9 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 const q = new URLSearchParams(location.search);
 const label = k => (APPS[k] || [k ? k.replace(/(^|[ _-])\w/g, c => c.toUpperCase()) : 'Unknown'])[0];
-let slug, name, scheme, test, cur = null, timer = null;
+let slug, name, scheme, test, cur = null, timer = null, gen = 0;
+// Each countdown has its own id, so a stale one can never fire after you've answered.
+const stop = () => { gen++; clearInterval(timer); };
 
 function show(v) {
   document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v));
@@ -37,7 +39,7 @@ function goScreen(grace) {
 }
 
 function decide(r) {
-  clearInterval(timer);
+  stop();
   if (cur && !cur.r && !test) { cur.r = r; if (r === 'go') S.pass[slug] = Date.now(); save(); }
   if (r === 'go') return goScreen(false);
   const n = todayFor(slug).filter(e => e.r !== 'go').length;
@@ -57,8 +59,10 @@ function breathe() {
   }
   let left = S.secs, phase = 0;
   const orb = $('orb'), num = $('num'), cue = $('cue');
+  const my = ++gen;
   const tick = () => {
-    if (left <= 0) { clearInterval(timer); return ask(); }
+    if (my !== gen) return;
+    if (left <= 0) { stop(); return ask(); }
     num.textContent = left--;
     if (phase % 4 === 0) {
       const inhale = (phase / 4) % 2 === 0;
@@ -68,7 +72,10 @@ function breathe() {
     phase++;
   };
   show('vBreathe');
-  requestAnimationFrame(() => requestAnimationFrame(() => { tick(); timer = setInterval(tick, 1000); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (my !== gen) return;
+    tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+  }));
 }
 
 function ask() {
@@ -151,7 +158,7 @@ document.querySelectorAll('[data-stats]').forEach(b => b.onclick = () => { if (t
 $('goB').onclick = () => decide('go');
 
 function route() {
-  clearInterval(timer);
+  stop();
   document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
   test = location.hash === '#try';
   slug = test ? 'instagram' : (q.get('app') || '').trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').slice(0, 30);
@@ -165,7 +172,7 @@ addEventListener('hashchange', route);
 // Safari reuses the tab when the shortcut opens the same URL again: start a full countdown whenever it comes back.
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); clearInterval(timer); }
+  if (document.hidden) { hiddenAt = Date.now(); stop(); }
   else if (slug && hiddenAt) route();
 });
 addEventListener('pageshow', e => { if (e.persisted && slug) route(); });

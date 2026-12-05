@@ -29,8 +29,10 @@ function goScreen(grace) {
   $('goP').textContent = grace ? 'You said yes a moment ago. Head back to ' + name + '.'
     : 'Enjoy ' + name + '. Set yourself a limit before you start.';
   const a = $('openA');
-  if (scheme) { a.href = scheme; a.textContent = 'Open ' + name; a.style.display = ''; }
-  else a.style.display = 'none';
+  // Runs the "Pause Pass" shortcut, which leaves a file so the automation lets this open through, then opens the app.
+  a.href = test ? (scheme || '#') : 'shortcuts://x-callback-url/run-shortcut?name=Pause%20Pass&input=text&text='
+    + encodeURIComponent(slug) + (scheme ? '&x-success=' + encodeURIComponent(scheme) : '');
+  a.textContent = 'Open ' + name;
   show('vGo');
 }
 

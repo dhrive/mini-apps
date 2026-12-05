@@ -88,7 +88,6 @@ a{color:var(--muted)}
  <h1 id="goT">Go ahead</h1>
  <p id="goP"></p>
  <div class="col"><a class="btn gob" id="openA">Open</a></div>
- <p class="hint">Or tap ◀ in the top-left corner.</p>
 </section>
 
 <section class="v" id="vNo">
@@ -122,23 +121,25 @@ a{color:var(--muted)}
 
 <div class="sheet" id="helpS"><div class="pane">
  <h2>Set up with Shortcuts</h2>
- <p class="hint">One automation per app. Example for Instagram; for other apps swap <code>instagram</code> for the app's name.</p>
+ <label>1. Once: the “Pause Pass” shortcut</label>
  <ol>
-  <li>Shortcuts → <b>Automation</b> tab → <b>+</b> → <b>App</b>.</li>
-  <li><b>Choose</b> → Instagram → <b>Done</b>. Keep <b>Is Opened</b> ticked, pick <b>Run Immediately</b>, turn off <b>Notify When Run</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
-  <li>Add <b>Get File</b>. Path: <code>pause-instagram.txt</code>. Tap › and turn off <b>Error If Not Found</b>.</li>
-  <li>Add <b>If</b>: <i>File</i> <b>has any value</b>.</li>
-  <li>Inside the If: <b>Delete Files</b> (tap ›, turn off <b>Confirm Before Deleting</b>), then <b>Stop This Shortcut</b>.</li>
-  <li>Below <b>End If</b>, add <b>Text</b>: <code>x</code>.</li>
-  <li>Add <b>Save File</b>. Tap ›, turn off <b>Ask Where to Save</b>, path <code>pause-instagram.txt</code>, turn on <b>Overwrite If File Exists</b>.</li>
-  <li>Add <b>Open URLs</b>: <code>https://dhrive.github.io/mini-apps/pause/?app=instagram</code> → <b>Done</b>.</li>
+  <li>Shortcuts → <b>Shortcuts</b> tab → <b>+</b>. Rename it <b>Pause Pass</b> (exactly).</li>
+  <li>Add <b>Save File</b>. Tap ›, turn off <b>Ask Where to Save</b>, turn on <b>Overwrite If File Exists</b>.</li>
+  <li>Path: type <code>pause-</code>, tap <b>Shortcut Input</b> above the keyboard, then type <code>.txt</code> → <b>Done</b>.</li>
  </ol>
- <p class="hint">The file stops a loop: going back to the app fires the automation again, so it lets every second open through. Stuck? Set the automation to Never Run.</p>
- <p class="hint">Names with a ready “Open” button: instagram, tiktok, x, youtube, reddit, facebook, snapchat, threads, linkedin, pinterest. Any other word works too, you just swipe back yourself.</p>
+ <label>2. An automation per app</label>
+ <ol>
+  <li><b>Automation</b> tab → <b>+</b> → <b>App</b> → <b>Choose</b> → Facebook → <b>Done</b>. Keep <b>Is Opened</b>, pick <b>Run Immediately</b>, turn off <b>Notify When Run</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
+  <li><b>Get File</b>: path <code>pause-facebook.txt</code>. Tap ›, turn off <b>Error If Not Found</b>.</li>
+  <li><b>If</b>: <i>File</i> <b>has any value</b>. Inside it: <b>Delete Files</b> (tap ›, turn off <b>Confirm Before Deleting</b>), then <b>Stop This Shortcut</b>.</li>
+  <li>Below <b>End If</b>: <b>Open URLs</b> <code>https://dhrive.github.io/mini-apps/pause/?app=facebook</code> → <b>Done</b>.</li>
+ </ol>
+ <p class="hint">Only the Open button in Pause leaves the file, so backing out keeps the next open guarded. Stuck in a loop? Set the automation to Never Run.</p>
+ <p class="hint">Names that reopen the app for you: instagram, tiktok, x, youtube, reddit, facebook, snapchat, threads, linkedin, pinterest. Any other name works too, you just switch back yourself.</p>
  <p class="hint">Stats live in Safari, so check them by opening this page in Safari.</p>
  <button class="pri" data-close>Got it</button>
 </div></div>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Network first, falling back to the cache, so the app opens offline.
-const CACHE = 'pause-v5';
-const ASSETS = ['./', './index.html', './app.js?v=5', './manifest.json', './icon.svg'];
+const CACHE = 'pause-v6';
+const ASSETS = ['./', './index.html', './app.js?v=6', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

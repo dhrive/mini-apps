@@ -147,6 +147,7 @@ $('goB').onclick = () => decide('go');
 
 function route() {
   clearInterval(timer);
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
   test = location.hash === '#try';
   slug = test ? 'instagram' : (q.get('app') || '').trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').slice(0, 30);
   [name, scheme] = APPS[slug] || [label(slug), q.get('open') || ''];
@@ -156,6 +157,13 @@ function route() {
   else breathe();
 }
 addEventListener('hashchange', route);
+// Safari reuses the tab when the shortcut opens the same URL again: start over whenever it comes back.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (slug && hiddenAt && Date.now() - hiddenAt > 1500) route();
+});
+addEventListener('pageshow', e => { if (e.persisted && slug) route(); });
 document.querySelector('a[href="#try"]').onclick = () => { if (location.hash === '#try') setTimeout(route); };
 route();
 

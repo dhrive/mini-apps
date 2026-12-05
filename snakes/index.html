@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snakes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Snakes &amp; Ladders</title>
+<style>
+:root{--bg:#121219;--panel:#1d1d28;--line:#2e2e3d;--text:#f4f4f8;--muted:#9a9ab0;--a:#51cf66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ user-select:none;-webkit-user-select:none;touch-action:manipulation;
+ padding:calc(env(safe-area-inset-top) + 6px) 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:8px}
+header h1{flex:1;margin:0;font-size:20px;font-weight:800}
+.ib{font:inherit;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:20px;display:grid;place-items:center;text-decoration:none}
+.ib:active,button:active{transform:scale(.95)}
+#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;border-radius:14px}
+#bar{display:flex;gap:6px}
+.chip{flex:1;min-width:0;border-radius:14px;background:var(--panel);border:2px solid var(--line);padding:6px 8px;display:flex;flex-direction:column;gap:2px}
+.chip b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip span{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#msg{text-align:center;color:var(--muted);font-size:15px;min-height:20px;font-weight:600}
+#roll{font:inherit;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:20px;min-height:72px;font-size:21px;font-weight:800;color:var(--bg);background:var(--a)}
+#roll:disabled{opacity:.75}
+.die{width:48px;height:48px;border-radius:12px;background:#f4f4f8;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px;flex:none}
+.die i{border-radius:50%;margin:2px;background:#121219;visibility:hidden}
+.die i.on{visibility:visible}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px 24px 0 0;width:100%;max-width:480px;
+ padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:14px;max-height:92dvh;overflow:auto}
+.card h2{margin:0;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:600}
+.row small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.seg{display:flex;gap:6px}
+.seg button,.btn{font:inherit;min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:17px;font-weight:700}
+.seg button.on{background:var(--a);border-color:var(--a);color:var(--bg)}
+.tog{width:60px;height:36px;border-radius:18px;border:0;background:var(--line);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:var(--text);transition:transform .15s}
+.tog.on{background:var(--a)}
+.tog.on::after{transform:translateX(24px)}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#names input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;width:100%;user-select:text;-webkit-user-select:text}
+.btn{width:100%;min-height:52px}
+.btn.pri{background:var(--a);border-color:var(--a);color:var(--bg)}
+.btn.warn{border-color:#ff6b6b;color:#ff6b6b}
+#win .card{border-radius:24px;margin:auto 20px;text-align:center;align-items:center}
+#win .big{font-size:56px}
+</style>
+</head>
+<body>
+<header>
+ <a class="ib" href="../" aria-label="All apps">‹</a>
+ <h1>Snakes &amp; Ladders</h1>
+ <button class="ib" id="gear" aria-label="Settings">⚙︎</button>
+</header>
+<div id="wrap"><canvas id="board"></canvas></div>
+<div id="bar"></div>
+<div id="msg"></div>
+<button id="roll"><div class="die" id="die"></div><span id="rl">Roll</span></button>
+
+<div class="sheet" id="set"><div class="card">
+ <h2>Settings</h2>
+ <div class="row"><div>Players<small>Pass the phone round</small></div><div class="seg" id="np"></div></div>
+ <div id="names"></div>
+ <div class="row"><div>Bounce back<small id="bdesc"></small></div><button class="tog" id="bounce" aria-label="Bounce back"></button></div>
+ <button class="btn warn" id="new">New game</button>
+ <button class="btn pri" id="done">Done</button>
+</div></div>
+
+<div class="sheet" id="win"><div class="card">
+ <div class="big">🏆</div>
+ <h2 id="wt"></h2>
+ <button class="btn pri" id="again">Play again</button>
+ <button class="btn" id="look">Look at the board</button>
+</div></div>
+<script src="board.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

@@ -169,6 +169,14 @@ document.addEventListener('visibilitychange', () => {
   else if (slug && hiddenAt) route();
 });
 addEventListener('pageshow', e => { if (e.persisted && slug) route(); });
+// iOS freezes the page while Safari is in the background, so a gap between beats means we were away.
+let beat = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (slug && now - beat > 2500) route();
+  beat = now;
+}, 250);
+addEventListener('focus', () => { if (slug && Date.now() - beat > 2500) route(); });
 document.querySelector('a[href="#try"]').onclick = () => { if (location.hash === '#try') setTimeout(route); };
 route();
 

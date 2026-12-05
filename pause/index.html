@@ -114,7 +114,7 @@ a{color:var(--muted)}
  <h2>Settings</h2>
  <label>Breathing countdown (seconds)</label><div class="opts" id="oSecs"></div>
  <label>Grace window (minutes)</label><div class="opts" id="oGrace"></div>
- <p class="hint">After “go ahead”, reopening the same app within this window skips the countdown. Use the same number in your shortcut.</p>
+ <p class="hint">Optional. After “go ahead”, opening Pause again for the same app within this time skips the countdown. Off by default, because the shortcut already handles this.</p>
  <button id="statsB">Stats and setup</button>
  <button id="resetB">Reset stats</button>
  <button class="pri" data-close>Done</button>
@@ -127,19 +127,18 @@ a{color:var(--muted)}
   <li>Shortcuts → <b>Automation</b> tab → <b>+</b> → <b>App</b>.</li>
   <li><b>Choose</b> → Instagram → <b>Done</b>. Keep <b>Is Opened</b> ticked, pick <b>Run Immediately</b>, turn off <b>Notify When Run</b> → <b>Next</b> → <b>New Blank Automation</b>.</li>
   <li>Add <b>Get File</b>. Path: <code>pause-instagram.txt</code>. Tap › and turn off <b>Error If Not Found</b>.</li>
-  <li>Add <b>Get Details of Files</b>. Tap <i>Detail</i> → <b>Last Modified Date</b>.</li>
-  <li>Add <b>If</b>. Condition → <b>is in the last</b> → <code>5</code> <b>minutes</b>.</li>
-  <li>Add <b>Stop This Shortcut</b> and drag it between <b>If</b> and <b>Otherwise</b>.</li>
+  <li>Add <b>If</b>: <i>File</i> <b>has any value</b>.</li>
+  <li>Inside the If: <b>Delete Files</b> (tap ›, turn off <b>Confirm Before Deleting</b>), then <b>Stop This Shortcut</b>.</li>
   <li>Below <b>End If</b>, add <b>Text</b>: <code>x</code>.</li>
   <li>Add <b>Save File</b>. Tap ›, turn off <b>Ask Where to Save</b>, path <code>pause-instagram.txt</code>, turn on <b>Overwrite If File Exists</b>.</li>
   <li>Add <b>Open URLs</b>: <code>https://dhrive.github.io/mini-apps/pause/?app=instagram</code> → <b>Done</b>.</li>
  </ol>
- <p class="hint">The file stops a loop: coming back to the app fires the automation again, so it stays quiet for 5 minutes after each pause.</p>
+ <p class="hint">The file stops a loop: going back to the app fires the automation again, so it lets every second open through. Stuck? Set the automation to Never Run.</p>
  <p class="hint">Names with a ready “Open” button: instagram, tiktok, x, youtube, reddit, facebook, snapchat, threads, linkedin, pinterest. Any other word works too, you just swipe back yourself.</p>
  <p class="hint">Stats live in Safari, so check them by opening this page in Safari.</p>
  <button class="pri" data-close>Got it</button>
 </div></div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

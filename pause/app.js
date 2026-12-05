@@ -8,7 +8,7 @@ const APPS = {
 };
 const SECS = [5, 10, 15, 20, 30], GRACE = [0, 1, 3, 5, 10, 15];
 const $ = id => document.getElementById(id);
-const S = { secs: 10, grace: 5, log: [], pass: {} };
+const S = { secs: 10, wait: 0, log: [], pass: {} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -125,7 +125,7 @@ let resetArmed = 0;
 const sheet = (id, on) => $(id).classList.toggle('on', on);
 $('setB').onclick = () => {
   opts($('oSecs'), SECS, 'secs', v => v);
-  opts($('oGrace'), GRACE, 'grace', v => v ? v : 'Off');
+  opts($('oGrace'), GRACE, 'wait', v => v ? v : 'Off');
   resetArmed = 0; $('resetB').textContent = 'Reset stats';
   sheet('setS', true);
 };
@@ -153,7 +153,7 @@ function route() {
   [name, scheme] = APPS[slug] || [label(slug), q.get('open') || ''];
   document.querySelectorAll('.app').forEach(e => e.textContent = name);
   if (!slug) stats();
-  else if (!test && S.grace && Date.now() - (S.pass[slug] || 0) < S.grace * 6e4) goScreen(true);
+  else if (!test && S.wait && Date.now() - (S.pass[slug] || 0) < S.wait * 6e4) goScreen(true);
   else breathe();
 }
 addEventListener('hashchange', route);

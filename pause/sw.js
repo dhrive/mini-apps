@@ -1,6 +1,6 @@
 // Network first, falling back to the cache, so the app opens offline.
-const CACHE = 'pause-v3';
-const ASSETS = ['./', './index.html', './app.js', './manifest.json', './icon.svg'];
+const CACHE = 'pause-v4';
+const ASSETS = ['./', './index.html', './app.js?v=4', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -15,8 +15,10 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const same = new URL(e.request.url).origin === location.origin;
+  // Skip the browser's HTTP cache so a new version shows up straight away.
   e.respondWith(
-    fetch(e.request)
+    (same ? fetch(e.request.url, { cache: 'no-store' }) : fetch(e.request))
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));

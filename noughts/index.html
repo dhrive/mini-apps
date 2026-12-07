@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Noughts">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Noughts &amp; Crosses</title>
+<style>
+:root{--bg:#121219;--panel:#1d1d28;--line:#2e2e3d;--text:#f4f4f8;--muted:#9a9ab0;--x:#ff6b6b;--o:#4dabf7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ user-select:none;-webkit-user-select:none;touch-action:manipulation;display:flex;flex-direction:column;gap:12px;
+ padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:active{transform:scale(.95)}
+header{display:flex;align-items:center;gap:8px}
+h1{flex:1;margin:0;font-size:min(20px,5vw);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-size:20px;display:grid;place-items:center;text-decoration:none;color:var(--text)}
+#bar{display:flex;gap:8px;align-items:stretch}
+.chip{flex:1;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px;transition:border-color .2s,transform .2s,box-shadow .2s}
+.chip.on{border-color:var(--c);transform:translateY(-2px);box-shadow:0 8px 20px -10px var(--c)}
+.chip .mk{width:28px;height:28px;flex:none}
+.chip .n{grid-column:1/3;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .s{font-size:26px;line-height:1;font-weight:800;color:var(--c);text-align:right}
+.dr{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+.dr b{font-size:20px;color:var(--text)}
+#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{position:relative;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px}
+.cell{border:0;border-radius:20px;background:var(--panel);padding:10%;position:relative;transition:opacity .3s,background .3s}
+.cell .mk{width:100%;height:100%;display:block;overflow:visible}
+.cell.win{animation:pulse .9s .5s ease-in-out infinite alternate}
+.cell.win::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--c);opacity:.18}
+.cell.dim .mk{opacity:.25;transition:opacity .4s}
+.drawn .cell .mk{animation:wob .5s ease-in-out 2}
+@keyframes pulse{to{transform:scale(1.07)}}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.mk *{fill:none;stroke-width:13;stroke-linecap:round}
+.mk.p0 *{stroke:var(--x)}.mk.p1 *{stroke:var(--o)}
+.mk.draw *{stroke-dasharray:1;stroke-dashoffset:1;animation:ink .35s ease-out forwards}
+@keyframes ink{to{stroke-dashoffset:0}}
+#wl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#wl line{stroke-width:14;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 8px var(--c));animation:ink .5s .15s ease-out forwards}
+#foot{display:flex;flex-direction:column;gap:10px;align-items:center}
+#status{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#msg{font-size:19px;font-weight:700;color:var(--muted)}
+#msg b{color:var(--c)}
+#sub{font-size:14px;color:var(--muted);min-height:18px}
+.res #msg{font-size:34px;font-weight:900;color:var(--c);animation:pop .5s .45s cubic-bezier(.3,1.6,.5,1) both}
+.res #sub{animation:pop .4s .7s both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.big{width:100%;max-width:420px;min-height:54px;border-radius:16px;border:0;background:var(--panel);border:2px solid var(--line);font-size:17px;font-weight:800}
+.res #again{background:var(--c);border-color:var(--c);color:#121219}
+.big.warn{border-color:#ff6b6b;color:#ff6b6b}
+#sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet.open{display:flex}
+#card{width:100%;max-width:520px;max-height:92%;overflow:auto;background:var(--panel);border-radius:24px 24px 0 0;border-top:2px solid var(--line);
+ padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:14px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+#card h2{margin:0;font-size:20px}
+.lb{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;font-weight:700;font-size:15px;color:var(--muted)}
+.seg button.on{background:var(--line);color:var(--text)}
+.pl{display:flex;gap:10px;align-items:center}
+.pl .mk{width:34px;height:34px;flex:none}
+input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;outline:none}
+input:focus{border-color:var(--muted)}
+.sw{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;padding:0;position:relative}
+.sw button::after{content:"";position:absolute;inset:-6px}
+.sw button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--panel) inset}
+.sw button.off{opacity:.25}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <a class="ib" href="../" aria-label="All apps">&#8249;</a>
+ <h1>Noughts &amp; Crosses</h1>
+ <button class="ib" id="gear" aria-label="Settings">&#9881;</button>
+</header>
+<div id="bar">
+ <div class="chip" id="c0" style="--c:var(--x)"><svg viewBox="0 0 100 100" class="mk p0"><path d="M27 27L73 73M73 27L27 73"/></svg><span class="s"></span><span class="n"></span></div>
+ <div class="dr">Draw<b id="dd">0</b></div>
+ <div class="chip" id="c1" style="--c:var(--o)"><svg viewBox="0 0 100 100" class="mk p1"><circle cx="50" cy="50" r="25"/></svg><span class="s"></span><span class="n"></span></div>
+</div>
+<div id="wrap"><div id="board"></div></div>
+<div id="foot">
+ <div id="status"><div id="msg"></div><div id="sub"></div></div>
+ <button class="big" id="again">New round</button>
+</div>
+<div id="sheet">
+ <div id="card">
+  <h2>Settings</h2>
+  <div><div class="lb">Play</div><div class="seg" id="mode"><button data-v="2p">2 players</button><button data-v="cpu">vs Computer</button></div></div>
+  <div id="lvlBox"><div class="lb">Computer</div><div class="seg" id="lvl"><button data-v="0">Easy</button><button data-v="1">Smart</button><button data-v="2">Unbeatable</button></div></div>
+  <div><div class="lb">Crosses</div><div class="pl"><svg viewBox="0 0 100 100" class="mk p0"><path d="M27 27L73 73M73 27L27 73"/></svg><input id="n0" maxlength="14" autocomplete="off" placeholder="Player 1"></div><div class="sw" id="s0"></div></div>
+  <div><div class="lb">Noughts</div><div class="pl"><svg viewBox="0 0 100 100" class="mk p1"><circle cx="50" cy="50" r="25"/></svg><input id="n1" maxlength="14" autocomplete="off" placeholder="Player 2"></div><div class="sw" id="s1"></div></div>
+  <button class="big" id="reset">Reset scores</button>
+  <button class="big" id="done" style="background:var(--x);border-color:var(--x);color:#121219">Done</button>
+ </div>
+</div>
+<script src="app.js?v=1"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
